@@ -4,7 +4,7 @@ import { PEN } from './raccoon.js';
 import { Pile, shapes } from './town.js';
 
 const { rb, cyl, ball, tor, lathe } = shapes; export const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, R = Math.random, S = Math.sin, C = Math.cos, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ease = u => u * u * (3 - 2 * u), INK = PEN.LINE, pick = a => a[R() * a.length | 0], wrap = a => Math.atan2(S(a), C(a));
-export const VIEW = { w: () => innerWidth, h: () => innerHeight };
+export const VIEW = { w: () => innerWidth, h: () => IH() };
 const GR = 21, JUMP = 8.6, RUN = 4.5;
 
 export const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.lineJoin = g.lineCap = 'round'; f(g, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -32,7 +32,7 @@ export function junk() { // things that get thrown, rolled and dropped
   mk('coin', K => { K.add(cyl(.42, .42, .1, 34), '#c98a45', 0, 0, 0, PI / 2); K.add(tor(.36, .035, 30), '#8a5a2c', 0, 0, .05); K.add(ball(1, 14, 10), '#8a5a2c', 0, .02, .05, 0, 0, 0, .13, .17, .03); }, 1.3);
   mk('feather', K => { K.add(ball(1, 14, 8), '#8fa4c9', 0, 0, 0, 0, 0, 0, .34, .1, .04); K.add(rb(.66, .022, .03, .01), '#fff6e2', .06, 0, .02); K.add(ball(1, 10, 6), '#5f77a5', -.24, 0, .01, 0, 0, 0, .12, .07, .04); });
   mk('egg', K => { K.add(ball(1, 20, 14), '#fff6e2', 0, 0, 0, 0, 0, 0, .23, .3, .23); for (const [x, y] of [[-.08, .1], [.09, -.02], [-.03, -.14], [.06, .18]]) K.add(ball(.035, 8, 6), '#8fa4c9', x, y, .2); });
-  mk('shell', K => { K.add(ball(1, 12, 8), '#fff6e2', 0, 0, 0, 0, 0, 0, .12, .12, .1); K.add(ball(1, 8, 6), '#f2b632', 0, 0, .06, 0, 0, 0, .06, .06, .05); }, 1);
+  mk('shell', K => { K.add(new THREE.ConeGeometry(.11, .16, 3), '#fff6e2', 0, 0, 0, 0, 0, .5, 1, 1, .35); K.add(new THREE.ConeGeometry(.07, .1, 3), '#e6dcc6', .05, -.04, .01, 0, 0, 2.4, 1, 1, .35); }, 1);
   mk('chick', K => { K.add(ball(1, 16, 12), '#7f93bd', 0, 0, 0, 0, 0, 0, .26, .22, .2); K.add(ball(.15, 14, 10), '#9db0d6', -.2, .16, 0); K.add(new THREE.ConeGeometry(.05, .14, 8), '#f2b632', -.38, .15, 0, 0, 0, PI / 2); K.add(ball(1, 10, 8), '#fffdf4', -.25, .2, .11, 0, 0, 0, .055, .065, .03); K.add(ball(.026, 8, 6), INK, -.27, .19, .14); for (const s of [-1, 1]) K.add(ball(1, 10, 6), '#5f77a5', .04, .1, s * .2, s * .5, 0, .3, .16, .04, .12); K.add(tor(.07, .018, 14), '#6b4030', -.25, .2, .115); });
   mk('note', K => { K.add(ball(1, 12, 9), INK, -.08, -.14, 0, 0, 0, .4, .12, .09, .06); K.add(rb(.035, .42, .035, .01), INK, .02, .07, 0); K.add(rb(.18, .06, .035, .02), INK, .1, .25, 0, 0, 0, -.4); }, .6);
   mk('gear', K => { K.add(cyl(.34, .34, .16, 28), '#e0ac4a', 0, 0, 0, PI / 2); K.add(cyl(.13, .13, .2, 18), '#8a5a2c', 0, 0, 0, PI / 2); for (let i = 0; i < 9; i++) K.add(rb(.14, .15, .16, .02), '#e0ac4a', C(i * .698) * .39, S(i * .698) * .39, 0, 0, 0, i * .698); }, 1.3);
@@ -108,7 +108,7 @@ export class Fight {
   plat(m, o) { m.visible = false; this.g.add(m); const c = { m, x: 0, y: -9, k: 0, hw: .72, th: .11, on: 0, ...o }; this.plats.push(c); return c; }
 
   /* ---------------- you ---------------- */
-  jump() { const p = this.p; if (!this.live) return; if (this.fly) return this.dash(); const g = !p.ground && this.goldNear(1.05); if (g) return this.bop(g); p.jumpT = 0; p.held = 1; }
+  jump() { const p = this.p; if (!this.live) return; if (this.fly) { const g = this.goldNear(1.5); return g ? this.bop(g) : this.dash(); } const g = !p.ground && this.goldNear(1.05); if (g) return this.bop(g); p.jumpT = 0; p.held = 1; }
   goldNear(r) { const p = this.p; return this.things.filter(q => q.gold && Math.hypot(q.x - p.x, q.y - p.y - .45) < r).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; }
   letGo() { const p = this.p; if (!p) return; p.held = 0; if (p.vy > 3.4 && !p.bop && !this.fly) p.vy = 3.4; }
   bop(q) { const p = this.p; this.things = this.things.filter(x => x !== q); this.toss(q); if (!this.fly) { p.vy = 8.3; p.bop = 1; p.air = 1; this.me.flipT = .5; this.me.pose = ''; this.me.play('flip', .05); } p.inv = Math.max(p.inv, .35); this.stop = .09; this.power = Math.max(0, this.power - 5); this.sim.burst(V(q.x, q.y, .4), 'star', 9); this.on.sfx('ding', 1.35); this.on.hud(this); }
