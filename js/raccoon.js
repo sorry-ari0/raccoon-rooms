@@ -286,7 +286,7 @@ const foot = (ph, stride, lift) => { // stance slides back at body speed, swing 
   if (ph < st) return { z: lerp(.5, -.5, ph / st) * stride, y: 0, p: ph > st - .16 ? (ph - st + .16) * 3.4 : 0 };
   const u = (ph - st) / (1 - st), e = u * u * (3 - 2 * u); return { z: lerp(-.5, .5, e) * stride, y: S(u * Math.PI) * lift, p: lerp(.6, -.35, u) };
 };
-export const strideOf = sp => lerp(.2, .34, smooth(.75, 1.25, sp)) * clamp(sp / .5, .55, 1) * (1 + .5 * smooth(1.6, 3.2, sp));
+export const strideOf = sp => lerp(.2, .34, smooth(.75, 1.25, sp)) * clamp(sp / .5, .55, 1) * (1 + .85 * smooth(1.5, 4.5, sp));
 export const POSES = {
   idle(t, r) {
     const p = base(t), w = S(t * .55 + r.seed), T = t + r.seed, b = bop(T), l = bop(T, .11); p.hy = -.022 + b * .017; p.sq = 1 + b * .034; p.lay += l * .022; p.ray += l * .022; p.lax += .022 - l * .012; p.rax -= .022 - l * .012; p.nrx = -l * .07; p.tp = l * .16; p.ear = l * .12; p.hx = w * .016; p.hrz = -w * .05; p.srz = w * .06; p.nrz = -w * .05; p.cry = S(t * .37 + r.seed) * .08;
@@ -364,6 +364,9 @@ export const POSES = {
     const p = base(t), u = (t * .9) % 1, push = r.speed > .5 && u < .42 ? S(u / .42 * Math.PI) : 0, b = S(t * 13) * .004 * Math.min(1, r.speed); p.hry = -.95; p.hy = .105 - .03 + b; p.hrz = -.05; p.srx = .16 + push * .12; p.crx = .06; p.cry = .25; p.nry = .55; p.nrx = -.12; p.look = .1; p.lfx = .02; p.lfz = .2; p.lfy = .19; p.lfp = 0; p.rfx = -.02 - push * .16; p.rfz = -.2 - push * .1; p.rfy = .19 - push * .145; p.rfp = push * .3;
     p.lax = .2; p.lay = -.02 + S(t * 3) * .02; p.laz = .03; p.rax = -.2; p.ray = .0 - S(t * 3) * .02; p.raz = -.03; p.tp = .5; p.ear = .4; p.mouth = .35; p.sq = .97 + b * 4; return p;
   },
+  kick(t, r, k) { // lean back, swing through
+    const p = base(t), w = smooth(0, .12, k) * smooth(.2, .13, k), s = smooth(.12, .2, k), e = smooth(.5, .28, k); p.rfz = -.16 * w + .3 * s * e; p.rfy = .045 + .05 * w + .17 * s * e; p.rfp = .5 * w - .9 * s * e; p.srx = .12 * w - .22 * s * e; p.hrx = -.1 * s * e; p.lax = .17; p.lay = .02; p.laz = -.05 + .12 * s; p.rax = -.17; p.ray = .03; p.raz = .08 - .16 * s; p.mouth = .4 * s; p.hy = -.02; p.nrx = .12; p.tp = .4; p.sq = 1 - .07 * w + .06 * s * e; return p;
+  },
   flip(t, r, k) { const p = base(t), u = clamp(k / (r.flipT || .8), 0, 1), e = u * u * (3 - 2 * u); p.hrx = -TAU * e; p.fk = 1; p.hy = .06; p.lfx = .1; p.lfy = .1; p.lfz = .12; p.rfx = -.1; p.rfy = .1; p.rfz = .12; p.lax = .04; p.lay = -.12; p.laz = .15; p.rax = -.04; p.ray = -.12; p.raz = .15; p.srx = .4; p.joy = 1; p.mouth = .6; p.look = 0; return p; },
   land(t, r) { const p = base(t); p.hy = -.11; p.sq = .7; p.lax = .15; p.lay = -.11; p.rax = -.15; p.ray = -.11; p.eye = .4; p.ear = .5; p.srx = .15; return p; },
 };
@@ -428,7 +431,7 @@ export class Raccoon {
   get pos() { return this.root.position; }
   // bodies are redrawn 24 times a second when moving fast, 12 otherwise, like film
   update(dt) {
-    this.acc += dt; this.root.rotation.set(0, this.yaw, 0); const quick = this.speed > .3 || this.blendT < .25 || ['air', 'land', 'crouch', 'cheer', 'dance', 'five', 'flip', 'skate'].includes(this.pose);
+    this.acc += dt; this.root.rotation.set(0, this.yaw, 0); const quick = this.speed > .3 || this.blendT < .25 || ['air', 'land', 'crouch', 'cheer', 'dance', 'five', 'flip', 'skate', 'kick'].includes(this.pose);
     if (this.acc < 1 / (quick ? this.k.fast : this.k.slow) - .002) return; const d = Math.min(this.acc, .12); this.acc = 0; this.draw(d);
   }
   draw(dt) {
