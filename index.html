@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Raccoon Rooms</title>
+<meta name="description" content="A cozy cartoon life sim. Scan your stuff, dress up your raccoon, and visit friends on a street where every house is alive.">
+<meta property="og:title" content="Raccoon Rooms"><meta property="og:description" content="Scan your stuff, dress up your raccoon, and visit a street where every house is alive."><meta property="og:type" content="website"><meta property="og:url" content="https://sorry-ari0.github.io/raccoon-rooms/"><meta property="og:image" content="https://sorry-ari0.github.io/raccoon-rooms/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#f2b84b"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Chango&family=Figtree:wght@500;600;700&display=swap">
+<style>
+/* A game in one palette, day or night: marigold ground, cream panels, coral for the main action. */
+:root{color-scheme:light;--cream:#fffaf1;--sand:#f4e8d3;--ink:#2b2430;--soft:#6b5f68;--coral:#d8431c;--teal:#0f7f79;--gold:#f2b84b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--gold);color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:Fredoka,Figtree,sans-serif;font-weight:600;line-height:1.08;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;display:block}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="scan" viewBox="0 0 26 26"><path d="M3 8V5a2 2 0 0 1 2-2h3M18 3h3a2 2 0 0 1 2 2v3M23 18v3a2 2 0 0 1-2 2h-3M8 23H5a2 2 0 0 1-2-2v-3M13 7.5l5 2.8v5.6l-5 2.8-5-2.8v-5.6zM8 10.3l5 2.9 5-2.9M13 13.2v5.5"/></symbol>
+<symbol id="rac" viewBox="0 0 26 26"><path d="M4.500 10 4 4l5 2.300a11 11 0 0 1 8 0L22 4l-.5 6c1.600 5-2.500 12-8.500 12S2.900 15 4.500 10z"/><path d="M5 13c2-2.500 5-2.500 6.500 0M21 13c-2-2.500-5-2.500-6.500 0"/><path d="M8.600 14.200h.1M17.300 14.200h.1M12.300 17.600h1.400" stroke-width="3"/></symbol>
+<symbol id="bag" viewBox="0 0 26 26"><path d="M6 10a7 7 0 0 1 14 0v10a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3zM10 4.500V3.500a3 3 0 0 1 6 0v1M6 15h14M11 15v3h4v-3"/></symbol>
+<symbol id="pals" viewBox="0 0 26 26"><circle cx="9.500" cy="9" r="4"/><path d="M2 22c0-4.500 3.500-7 7.500-7s7.500 2.500 7.500 7M17 5.300a4 4 0 0 1 0 7.400M20 15.800c2.500 1 4 3.200 4 6.200"/></symbol>
+<symbol id="pad" viewBox="0 0 26 26"><path d="M8 7h10a6 6 0 0 1 6 6.500c0 3-.8 6.500-3.300 6.500-2 0-2.700-3-4.700-3h-6c-2 0-2.700 3-4.700 3C2.800 20 2 16.500 2 13.500A6 6 0 0 1 8 7zM8.500 10.500v4M6.500 12.500h4"/><path d="M16.500 11h.1M19 13.500h.1" stroke-width="3.200"/></symbol>
+<symbol id="sun" viewBox="0 0 26 26"><circle cx="13" cy="13" r="4.500"/><path d="M13 3v2.500M13 20.500V23M3 13h2.500M20.500 13H23M6 6l1.700 1.700M18.300 18.300 20 20M6 20l1.700-1.700M18.300 7.700 20 6"/></symbol>
+<symbol id="moon" viewBox="0 0 26 26"><path d="M22 15.500A9.500 9.500 0 0 1 10.500 4 9.500 9.500 0 1 0 22 15.500z"/></symbol>
+<symbol id="note" viewBox="0 0 26 26"><path d="M10 19.500V6l11-2.500V17"/><ellipse cx="7" cy="19.500" rx="3" ry="2.500"/><ellipse cx="18" cy="17" rx="3" ry="2.500"/></symbol>
+<symbol id="x" viewBox="0 0 26 26"><path d="M7 7l12 12M19 7 7 19"/></symbol>
+<symbol id="turn" viewBox="0 0 26 26"><path d="M21 8v5h-5M20.500 13A8 8 0 1 0 19 18"/></symbol>
+<symbol id="tag" viewBox="0 0 26 26"><path d="M13.500 3H22v8.500L12 22 3.500 13.500z"/><path d="M17.700 7.300h.1" stroke-width="3.400"/></symbol>
+<symbol id="paw" viewBox="0 0 26 26"><path d="M13 13c3 0 6 3.200 6 6 0 2-1.500 3-3 3s-2-.7-3-.7-1.500.7-3 .7-3-1-3-3c0-2.800 3-6 6-6z"/><path d="M5 11.500v.6M10 6v1M16 6v1M21 11.500v.6" stroke-width="4.200"/></symbol>
+<symbol id="town" viewBox="0 0 26 26"><path d="M2.500 22V12l5-4.500 5 4.500v10M12.500 22V7l5.500-4 5.500 4v15M1 22.500h24M6 22v-4.500h3V22M16.500 22v-4.500h3V22M16.500 9.500h3"/></symbol>
+<symbol id="home" viewBox="0 0 26 26"><path d="M3.500 12.500 13 4l9.500 8.500M6 10.500V22h14V10.500M11 22v-6h4v6"/></symbol>
+</defs></svg>
+
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#film{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(52,22,20,.42) 125%)}#grain{position:absolute;inset:-120px;animation:gr .7s steps(1) infinite}@keyframes gr{0%{transform:none}17%{transform:translate(-60px,40px)}34%{transform:translate(50px,-70px)}51%{transform:translate(-30px,-50px)}68%{transform:translate(80px,60px)}85%{transform:translate(-90px,10px)}}#film i{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,250,235,.35);left:31%;animation:sc 5s steps(1) infinite}@keyframes sc{0%,100%{opacity:0}8%{opacity:1;left:31%}10%{left:32%}12%{opacity:0}61%{opacity:1;left:74%}64%{opacity:0}}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--gold);transition:opacity .5s;z-index:9;text-align:center;padding:24px}
+#load.off{opacity:0;pointer-events:none}
+#load h1{font-size:40px}#load svg{width:112px;height:112px;stroke-width:1.300;animation:bob 1s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-12px) rotate(4deg)}}
+</style>
+<canvas id="view" aria-label="Your raccoon room"></canvas><div id="film"><div id="grain"></div><i></i></div>
+<div id="load"><svg class="i"><use href="#rac"/></svg><h1>Raccoon rooms</h1><p id="loadt" style="margin:0">Inking the raccoons</p></div>
+
+<style>
+#top{position:fixed;top:0;left:0;right:0;padding:14px 14px 0;display:flex;align-items:flex-start;gap:8px;pointer-events:none;z-index:3}
+#top>*{pointer-events:auto}#top .t{pointer-events:none;background:var(--cream);border-radius:22px;padding:8px 16px 7px;margin-right:auto}#top h1{font-size:21px}#top p{margin:1px 0 0;font-weight:600;font-size:13px;color:var(--soft);white-space:nowrap}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--cream);display:grid;place-items:center;flex:none}
+.rb.on{background:var(--ink);color:var(--cream)}
+#dock{position:fixed;left:0;right:0;bottom:0;padding:0 12px 14px;display:flex;justify-content:center;z-index:3;pointer-events:none}
+#dock nav{pointer-events:auto;display:flex;align-items:flex-end;background:var(--cream);border-radius:28px;padding:8px 8px;gap:2px;width:min(440px,100%);justify-content:space-between}
+#dock button{flex:1;display:grid;justify-items:center;gap:2px;font-weight:600;font-size:13px;padding:7px 2px 4px;border-radius:20px;min-height:54px;position:relative}
+#dock .main{background:var(--coral);color:#fff;margin:-22px 4px 0;padding:14px 6px 9px;border-radius:26px;flex:1.250;font-size:14px;transition:transform .15s}#dock .main:active{transform:scale(.95)}
+#dock .main .i{width:32px;height:32px}
+.n{position:absolute;top:2px;left:calc(50% + 8px);min-width:20px;height:20px;border-radius:10px;background:var(--teal);color:#fff;font-size:13px;line-height:20px;padding:0 5px}
+#card{position:fixed;left:12px;right:12px;bottom:104px;margin:auto;width:min(440px,calc(100% - 24px));background:var(--cream);border-radius:24px;padding:14px;z-index:3;animation:up .28s cubic-bezier(.2,1.500,.4,1)}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+.hd{display:flex;gap:10px;align-items:center}.hd h2{font-size:22px;overflow-wrap:anywhere}.hd p{margin:2px 0 0;font-size:14px;color:var(--soft);font-weight:600}.hd>div{flex:1}
+.needs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.needs span{font-size:13px;font-weight:600;color:var(--soft)}.needs i{display:block;height:8px;border-radius:4px;background:var(--sand);overflow:hidden;margin-top:3px}.needs b{display:block;height:100%;border-radius:4px;background:var(--teal);transition:width .4s}.needs b.low{background:var(--coral)}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px;touch-action:pan-x}.row::-webkit-scrollbar{display:none}
+.b{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--sand);font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:7px;justify-content:center;white-space:nowrap}
+.b .i{width:20px;height:20px}.b.p{background:var(--coral);color:#fff}.b.k{background:var(--ink);color:var(--cream)}.b.g{background:var(--teal);color:#fff}.b:disabled{opacity:.45}.b.on{background:var(--ink);color:var(--cream)}
+#toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-20px);background:var(--ink);color:var(--cream);padding:11px 18px;border-radius:22px;font-weight:600;opacity:0;transition:.3s;z-index:8;pointer-events:none;max-width:calc(100% - 32px);text-align:center;font-size:15px}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<header id="top"><div class="t"><h1 id="title">My room</h1><p id="sub"></p></div>
+<button class="rb" id="bnote" aria-label="Records"><svg class="i"><use href="#note"/></svg></button><button class="rb" id="bday" aria-label="Switch day and night"><svg class="i"><use href="#moon"/></svg></button></header>
+<section id="card" hidden aria-live="polite"></section>
+<div id="dock"><nav aria-label="Main">
+<button id="dstyle"><svg class="i"><use href="#rac"/></svg>Style</button><button id="dbag"><svg class="i"><use href="#bag"/></svg>Bag<span class="n" id="bagn" hidden></span></button>
+<button id="dscan" class="main"><svg class="i"><use href="#scan"/></svg><span>Scan</span></button>
+<button id="dpals"><svg class="i"><use href="#town"/></svg>Town</button><button id="dplay"><svg class="i"><use href="#pad"/></svg>Play</button></nav></div>
+<div id="toast" role="status"></div>
+
+<style>
+#game{position:fixed;inset:auto 0 0;height:230px;z-index:4;pointer-events:none}#game>*{pointer-events:auto;position:absolute}
+#stick{left:22px;bottom:26px;width:132px;height:132px;border-radius:50%;background:rgba(255,250,241,.42);touch-action:none}
+#nub{position:absolute;left:36px;top:36px;width:60px;height:60px;border-radius:50%;background:var(--cream)}
+.ga{border-radius:50%;background:var(--cream);font-weight:700;font-size:14px;display:grid;place-items:center;text-align:center;line-height:1.1}.ga:active{transform:scale(.93)}
+#gact{right:20px;bottom:28px;width:94px;height:94px;background:var(--coral);color:#fff;font-size:16px;padding:8px}#gact:disabled{background:var(--cream);color:var(--soft);opacity:.75}
+#ghop{right:122px;bottom:24px;width:62px;height:62px}#gwave{right:112px;bottom:98px;width:62px;height:62px}#gskate{right:188px;bottom:60px;width:62px;height:62px;background:var(--gold)}#gdance{right:34px;bottom:134px;width:62px;height:62px}
+#exit{position:fixed;top:14px;left:14px;z-index:5}
+</style>
+<div id="game" hidden><div id="stick" aria-label="Move"><div id="nub"></div></div><button class="ga" id="gdance">Dance</button><button class="ga" id="gwave">Wave</button><button class="ga" id="ghop">Hop</button><button class="ga" id="gskate" hidden>Skate</button><button class="ga" id="gact">Look</button></div>
+<button id="exit" class="b" hidden><svg class="i"><use href="#home"/></svg>Done playing</button>
+
+<style>
+#iris{position:fixed;inset:0;z-index:20}
+.map{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--ink);line-height:0}.map canvas{width:100%;display:block}.map button{position:absolute;width:48px;height:52px;transform:translate(-50%,-42%);line-height:1;border-radius:14px}.map span{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);background:var(--ink);color:var(--cream);font-weight:700;font-size:13px;padding:3px 7px;border-radius:9px;white-space:nowrap}.map .you{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--coral);border:3px solid #fff;transform:translate(-50%,-50%);z-index:1}
+.hs{display:flex!important;gap:3px;margin-top:4px}.hs i{width:14px;height:13px;background:#d9c7a6;clip-path:path('M7 13C1 8.500 0 6 0 3.800 0 1.500 1.700 0 3.700 0 5.200 0 6.400.8 7 2 7.600.8 8.800 0 10.300 0 12.300 0 14 1.500 14 3.800 14 6 13 8.500 7 13z')}.hs i.full{background:#e8365d}.bs{flex:none!important;display:flex;gap:6px}.bs .b{padding:0 12px;font-size:14px}
+#shade{position:fixed;inset:0;background:rgba(43,36,48,.35);z-index:6}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;width:min(520px,100%);max-height:78%;overflow-y:auto;background:var(--cream);border-radius:28px 28px 0 0;padding:20px 18px 26px;z-index:7;touch-action:pan-y;overscroll-behavior:contain;animation:rise .3s cubic-bezier(.2,.9,.3,1)}
+#sheet.half{max-height:52%}@keyframes rise{from{transform:translateY(60%)}}
+#sheet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}#sheet h2{font-size:28px}#sheet h3{font-size:18px;margin:18px 0 8px}#sheet p{margin:6px 0;color:var(--soft)}
+.big{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--sand);border-radius:20px;padding:14px 16px;margin:8px 0;min-height:72px;cursor:pointer;position:relative}.big .i{flex:none;width:34px;height:34px}.big b{display:block;font-family:Fredoka,Figtree,sans-serif;font-weight:600;font-size:18px}.big span{font-size:14px;color:var(--soft);line-height:1.3;display:block}.big.p{background:var(--coral);color:#fff}.big.p span{color:#ffe9dc}.big input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}.sw button{width:44px;height:44px;border-radius:50%;border:4px solid var(--cream);box-shadow:0 0 0 2px var(--sand)}.sw button.on{box-shadow:0 0 0 3px var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.f{display:block;margin:12px 0;font-weight:600;font-size:14px}.f input:not([type=range]),.f select{display:block;width:100%;min-height:48px;border:2px solid var(--sand);border-radius:16px;background:#fff;padding:0 14px;font-size:16px;margin-top:5px;user-select:text;-webkit-user-select:text}.f input[type=range]{width:100%;accent-color:var(--coral);height:36px;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cut{height:180px;grid-template:100%/100%;border-radius:20px;background:repeating-conic-gradient(#f4e8d3 0 25%,#fff8ea 0 50%) 0 0/28px 28px;display:grid;place-items:center;overflow:hidden;position:relative}.cut img,.cut canvas{max-width:88%;max-height:88%;object-fit:contain}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.it{background:var(--sand);border-radius:20px;padding:10px;display:grid;gap:6px;align-content:start}.it img{width:100%;aspect-ratio:1.2;object-fit:contain}.it b{font-family:Fredoka,Figtree,sans-serif;font-weight:600;font-size:16px;line-height:1.15}.it .b{min-height:44px;background:var(--cream);font-size:14px;padding:0 8px}.st{justify-self:start;font-size:13px;font-weight:700;color:#fff;border-radius:10px;padding:2px 9px;background:var(--teal)}.st.sold{background:#8a4b00}.st.removed{background:#5b4a86}.st.won,.st.found{background:#9a5a00}.st.mine{background:var(--ink)}
+.pal{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px solid var(--sand)}.pal .dot{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff}.pal div{flex:1}.pal b{display:block;font-size:16px}.pal span{font-size:14px;color:var(--soft)}
+.foot{position:sticky;bottom:-26px;background:var(--cream);margin:14px -18px -26px;padding:12px 18px 22px}.foot .b{flex:1}
+.recs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rec{display:grid;gap:3px;text-align:left;background:var(--sand);border-radius:18px;padding:10px;align-content:start}.rec .cv{position:relative;display:block;margin:0 14px 6px 0}.rec canvas{width:100%;display:block;border-radius:6px;position:relative}.rec i{position:absolute;right:-13px;top:7%;height:86%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d8431c 0 17%,#17131a 18% 30%,#332c38 31% 32%,#17131a 33% 46%,#332c38 47% 48%,#17131a 49%)}.rec b{font-family:Fredoka,Figtree,sans-serif;font-weight:600;font-size:16px;line-height:1.15}.rec>span:not(.cv){font-size:13px;color:var(--soft);line-height:1.3}.rec em{font-style:normal;font-weight:700;margin-top:4px;color:var(--coral)}.rec.on{background:var(--ink);color:var(--cream)}.rec.on>span{color:#d9cdbf!important}.rec.on em{color:#ffb48f}.rec.on i{right:-22px}
+.note{font-size:14px;color:var(--soft)}.err{color:#a32c0c!important;font-weight:600}
+@media(min-width:760px){#sheet{left:auto;right:16px;bottom:16px;margin:0;width:400px;border-radius:28px;max-height:calc(100% - 110px)}#sheet.half{max-height:calc(100% - 110px)}#shade{background:none;pointer-events:none}#card{bottom:112px}}
+</style>
+<div id="iris" hidden></div><div id="shade" hidden></div><section id="sheet" role="dialog" aria-modal="true" hidden></section>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script>addEventListener('error',e=>{if(!window.__ok)document.getElementById('loadt').textContent='The room could not load. Reload the page to try again.'},true)</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
