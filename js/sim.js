@@ -73,11 +73,11 @@ export class Sim {
   }
   *wait(a, s) { while (s > 0) s -= yield; }
   *walk(a, p, o = {}) {
-    yield* this.down(a); const path = this.nav.path(a.pos, p) || [p]; if (a === this.me && this.onWalk) this.onWalk(a, path); const run = this.pace(a, o.run); a.play(this.gait(a), .22);
+    yield* this.down(a); const path = this.nav.path(a.pos, p) || [p]; if (a === this.me && this.onWalk) this.onWalk(a, path); const run = this.pace(a, o.run); if (o.run && a.speed < .6 && dist(a.pos, p) > 1.6 && !a.skate) { this.puff(a.pos, 6, .09); a.jolt(-2.4); } a.play(this.gait(a), .22); // wind up, then go
     for (let i = 0; i < path.length; i++) {
       const q = path[i], last = i === path.length - 1; let stuck = 0; for (;;) { const d = dist(a.pos, q); if (d < (last ? (o.stop || .05) : Math.min(.42, .13 + a.speed * .07))) break; const dt = yield; let left = d; for (let k = i; k < path.length - 1; k++) left += dist(path[k], path[k + 1]); this.step(a, dt, Math.atan2(q.x - a.pos.x, q.z - a.pos.z), Math.min(this.pace(a, o.run) , .4 + left * (run > 1.6 ? 6 : 3))); stuck += dt; if (stuck > 5) break; }
     }
-    a.speed = 0; if (a === this.me && this.onArrive) this.onArrive(a); if (o.run) a.jolt(-1.6); a.play('idle', .25); return true;
+    a.speed = 0; if (a === this.me && this.onArrive) this.onArrive(a); if (o.run) { a.jolt(-1.6); if (a.pos.y < .05 && !a.skate) this.puff(a.pos, 4, .08); } a.play('idle', .25); return true;
   }
   *face(a, p) { const w = Math.atan2(p.x - a.pos.x, p.z - a.pos.z); let t = 0; if (Math.abs(wrap(w - a.yaw)) > .5) a.play('walk', .15); while (Math.abs(wrap(w - a.yaw)) > .05 && t < 1.2) { const dt = yield; t += dt; const d = wrap(w - a.yaw); a.yaw += clamp(d * 8, -5.5, 5.5) * dt; a.speed = .22; a.phase += dt * 1.6; } a.speed = 0; a.play('idle', .2); }
   *hop(a, to, yaw, high = .22) { // crouch, fly, land

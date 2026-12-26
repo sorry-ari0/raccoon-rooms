@@ -11,7 +11,7 @@ export class Keep {
     let full = null, lite = null; try { const d = await open(); full = await new Promise((ok, no) => { const r = d.transaction('s').objectStore('s').get('room'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } catch { } try { lite = JSON.parse(localStorage.getItem(NAME)); } catch { }
     if (full && lite && lite.t > (full.t || 0)) for (const k of LITE) if (lite[k] !== undefined) full[k] = lite[k]; return full || (lite ? { v: 2, ...lite } : null);
   }
-  save() { if (!this.on) return; this.dirty = true; this.lite(); clearTimeout(this.wait); this.wait = setTimeout(() => this.flush(), Date.now() - this.wrote > 700 ? 0 : 350); }
+  save() { if (!this.on) return; this.dirty = true; this.lite(); clearTimeout(this.wait); this.wait = setTimeout(() => this.flush(), Date.now() - this.wrote > 250 ? 0 : 250); }
   lite() { try { const d = this.collect(true); d.t = Date.now(); localStorage.setItem(NAME, JSON.stringify(d)); } catch { } }
   async flush(now) {
     if (!this.dirty || !this.on) return; clearTimeout(this.wait); this.dirty = false; this.wrote = Date.now(); const v = this.collect(); v.t = this.last = Date.now(); if (now) this.lite();
