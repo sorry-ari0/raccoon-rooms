@@ -42,7 +42,7 @@ export class Under {
     this.night = () => { room.scene.background.set('#17102a'); room.hemi.intensity = 1.75; room.sun.intensity = 1.7; room.sun.color.set('#ffe2b0'); room.scene.environmentIntensity = .2; };
     const sp = []; for (let x = -12; x <= 12.5; x += 1.9) sp.push([x, -2.1]); for (let x = -11; x <= 12; x += 2.6) sp.push([x, 2.4]); for (const x of BR) sp.push([x, .25]); this.caps = new Caps(G, sp.filter(p => !this.block(...p)), got, 'u');
   }
-  inside(p) { return p.z < BZ + .1 || Math.abs(p.x) > W / 2 - .1; }
+  inside(p) { return p.z < BZ + .1; }
   *climbIn(a, i) { const L = LADDERS[i], { sim } = this; a.pos.set(L.x, TOPY + .2, L.z + .22); a.yaw = PI; a.tailReady = false; a.play('climb', .05); let y = TOPY + .2, f = 0; while (y > .3) { const dt = yield; f += dt * 4; y -= dt * 3.6 * (.4 + Math.abs(S(f * PI))); a.phase = -f / 2; a.pos.y = Math.max(.02, y); } a.pos.y = .02; yield* sim.hop(a, V(L.x, 0, L.z + .75), 0, .2); a.play('idle', .2); }
   *climbOut(a, i) { const L = LADDERS[i], { sim } = this; yield* sim.walk(a, { x: L.x, z: L.z + .5 }, { run: true }); this.fun?.ride(a, false); yield* sim.face(a, { x: L.x, z: L.z - 1 }); a.play('climb', .12); let y = 0, f = 0; const z0 = a.pos.z; while (y < TOPY + .25) { const dt = yield; f += dt * 4; y += dt * 3.6 * (.4 + Math.abs(S(f * PI))); a.phase = f / 2; a.pos.set(L.x, y, z0 + (L.z + .22 - z0) * Math.min(1, y * 3)); } }
   tick(dt, me, on) {
