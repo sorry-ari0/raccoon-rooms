@@ -136,7 +136,7 @@ export class Room {
     this.bulbs = [0, 1].map(() => { const l = new THREE.PointLight('#ffb765', 0, 5, 1.6); scene.add(l); return l; });
   }
   build(o = {}) {
-    const R = this.o = { w: 5.2, d: 4.4, h: 2.6, wall: '#3f8f8a', floor: '#c98d55', floorType: 'wood', window: 'left', scan: null, ...o }; const { w, d, h } = R; this.g.clear(); this.walls = []; this.sky = null; this.door = null; this.town = R.town || null; this.key.visible = !R.town;
+    const R = this.o = { w: 5.2, d: 4.4, h: 2.6, wall: '#3f8f8a', floor: '#c98d55', floorType: 'wood', window: 'left', scan: null, ...o }; const { w, d, h } = R; this.g.clear(); this.walls = []; this.sky = null; this.door = null; this.doorMeshes = []; this.inner = []; this.town = R.town || null; this.key.visible = !R.town;
     const T = .12;
     if (R.town) this.g.add(R.town.g);
     else if (R.scan) { this.g.add(R.scan); R.scan.traverse(m => { if (m.isMesh) m.receiveShadow = m.castShadow = true; }); }
@@ -155,6 +155,11 @@ export class Room {
         if (door) { // little round-topped front door
           const dx = door, ar = (W, H) => { const q = new THREE.Shape(); q.moveTo(-W / 2, 0); q.lineTo(-W / 2, H - W / 2); q.absarc(0, H - W / 2, W / 2, PI, 0, true); q.lineTo(W / 2, 0); return q; }, ex = (q, D) => new THREE.ExtrudeGeometry(q, { depth: D, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2, curveSegments: 14 }); const dg = []; dg.push(add(g, ex(ar(.82, 1.32), .05), solid('#fff6e8', .6), dx, 0, .01), add(g, ex(ar(.66, 1.22), .05), solid('#d8431c', .6), dx, 0, .035), add(g, cyl(.1, .1, .03, 24), solid('#ffe9a8', .4), dx, .9, .1, PI / 2), add(g, new THREE.SphereGeometry(.03, 14, 10), solid('#e0ac4a', .3), dx + .22, .56, .12), add(g, rb(.7, .02, .42, .01), solid('#8c4a2f', 1), dx, .012, .34)); for (const m of dg) { m.userData.door = 1; parts.push(m); PEN.line(1); PEN.lined(m).children[0].userData.onWall = 1; } this.door = V(dx, 0, -d / 2 + .42); this.doorMeshes = dg; doorIn = 1;
         }
+        if (nz === -1) for (const q of R.inner || []) { // doors to the other rooms of the house
+          const dx = q.x, ar = (W, H) => { const s2 = new THREE.Shape(); s2.moveTo(-W / 2, 0); s2.lineTo(-W / 2, H); s2.lineTo(W / 2, H); s2.lineTo(W / 2, 0); return s2; }, ex = (s2, D) => new THREE.ExtrudeGeometry(s2, { depth: D, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 }), dg = [add(g, ex(ar(.8, 1.36), .05), solid('#fff6e8', .6), dx, 0, .01), add(g, ex(ar(.64, 1.26), .05), solid(q.c || '#19a7a0', .6), dx, 0, .035), add(g, ex(ar(.42, .34), .02), solid(shade(q.c || '#19a7a0', -.08), .6), dx, .78, .08), add(g, ex(ar(.42, .46), .02), solid(shade(q.c || '#19a7a0', -.08), .6), dx, .16, .08), add(g, new THREE.SphereGeometry(.03, 14, 10), solid('#e0ac4a', .3), dx + .22, .64, .12)];
+          const lab = new THREE.Mesh(new THREE.PlaneGeometry(.62, .17), new THREE.MeshBasicMaterial({ map: tex(canvas(248, 68, (c, W, H) => { c.fillStyle = '#fff6e8'; c.fillRect(0, 0, W, H); c.strokeStyle = '#2b2430'; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, H - 6); c.fillStyle = '#2b2430'; c.font = '600 34px Figtree, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(q.label, W / 2, H / 2 + 2, W - 20); })), toneMapped: false })); lab.position.set(dx, 1.56, .03); g.add(lab); dg.push(lab);
+          for (const m of dg) { m.userData.door = 1; m.userData.inner = q.to; parts.push(m); if (m !== lab) { PEN.line(1); PEN.lined(m).children[0].userData.onWall = 1; } } this.doorMeshes = [...this.doorMeshes, ...dg]; this.inner.push({ to: q.to, pos: V(dx, 0, -d / 2 + .45) }); doorIn = 1;
+        }
         if (win) {
           for (const [a, b, x, y] of [[ww + .16, .08, 0, wy + wh + .02], [ww + .24, .07, 0, wy - .02], [.08, wh, -ww / 2 - .02, wy + wh / 2], [.08, wh, ww / 2 + .02, wy + wh / 2], [.035, wh, 0, wy + wh / 2], [ww, .035, 0, wy + wh * .55]]) parts.push(add(g, rb(a, b, y < wy ? .2 : .07, .012), white, x, y, y < wy ? .06 : .0));
           const sky = this.sky = new THREE.Mesh(new THREE.PlaneGeometry(ww * 1.5, wh * 1.3), new THREE.MeshBasicMaterial({ map: this.skyTex() })); sky.userData.sky = [ww / 2, wh / 2]; sky.position.set(0, wy + wh / 2, -T - .35); sky.scale.set(1.15, (h - wy - wh / 2 - .07) / (wh * .65), 1); g.add(sky); parts.push(sky); this.winPos = V(nx * w / 2, wy + wh / 2, nz * d / 2);
@@ -163,7 +168,7 @@ export class Room {
         }
         this.walls.push({ g, parts, doorIn, n: V(-nx, 0, -nz), c: V(nx * w / 2, 0, nz * d / 2) });
       };
-      mk(w, 0, -1, 0, R.window === 'back', -w / 2 + .5); mk(d, -1, 0, PI / 2, R.window !== 'back'); mk(d, 1, 0, -PI / 2, false); mk(w, 0, 1, PI, false);
+      mk(w, 0, -1, 0, R.window === 'back', R.front === false ? 0 : -w / 2 + .5); mk(d, -1, 0, PI / 2, R.window !== 'back'); mk(d, 1, 0, -PI / 2, false); mk(w, 0, 1, PI, false);
       const lid = new THREE.Mesh(new THREE.PlaneGeometry(w + .6, d + .6), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: 2 })); lid.rotation.x = PI / 2; lid.position.y = h; lid.castShadow = true; this.g.add(lid);
       // light shaft
       const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial()); sh.visible = false;
