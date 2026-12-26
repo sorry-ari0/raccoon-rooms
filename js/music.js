@@ -24,6 +24,12 @@ export const TUNES = [
   { name: 'Drunken Sailor', short: 'Drunken Sailor', who: 'Traditional sea shanty, 1830s', feel: 'Stomping shanty', bpm: 176, style: 'dixie', sw: .6, lead: 'trumpet', solo: 'clarinet', art: ['#1f5f6b', '#8fe0cf', '#1c1316'], form: 'AB',
     A: ['Dm6 Dm6 C C Dm6 Dm6 C Dm6', 'A4/1 A4/.5 A4/.5 A4/1 A4/.5 A4/.5|A4/1 D4/1 F4/1 A4/1|G4/1 G4/.5 G4/.5 G4/1 G4/.5 G4/.5|G4/1 C4/1 E4/1 G4/1|A4/1 A4/.5 A4/.5 A4/1 A4/.5 A4/.5|A4/1 B4/1 C5/1 D5/1|C5/1 A4/1 G4/1 E4/1|D4/2 D4/2'],
     B: ['Dm6 Dm6 C C Dm6 Dm6 C Dm6', 'A4/2 A4/2|A4/1 D4/1 F4/1 A4/1|G4/2 G4/2|G4/1 C4/1 E4/1 G4/1|A4/2 A4/2|A4/1 B4/1 C5/1 D5/1|C5/1 A4/1 G4/1 E4/1|D4/2 D4/2'] },
+  { name: 'Camptown Races', who: 'Stephen Foster, 1850', feel: 'Banjo gallop', bpm: 196, style: 'dixie', sw: .6, lead: 'trumpet', solo: 'clarinet', art: ['#4f9d62', '#fff1dc', '#1c1316'], form: 'AAB',
+    A: ['C G7 C G7/C', 'G5/.5 G5/.5 E5/.5 G5/.5 A5/.5 G5/.5 E5/1|E5/1 D5/1 E5/1 D5/1|G5/.5 G5/.5 E5/.5 G5/.5 A5/.5 G5/.5 E5/1|D5/1.5 E5/.5 D5/1 C5/1'],
+    B: ['C C F C C G7 C C', 'C5/1.5 C5/.5 E5/1 G5/1|C6/3 r/1|A5/1.5 A5/.5 C6/1 A5/1|G5/3 r/1|G5/.5 G5/.5 E5/.5 G5/.5 A5/.5 G5/.5 E5/1|D5/1 E5/.5 F5/.5 E5/1 D5/1|C5/4|r/4'] },
+  { name: 'Oh! Susanna', who: 'Stephen Foster, 1848', feel: 'Bandstand polka', bpm: 188, style: 'swing', sw: .58, lead: 'piano', solo: 'clarinet', art: ['#f2c04b', '#7a1f2b', '#1c1316'], form: 'AAB',
+    A: ['C C C G7 C C C/G7 C', 'E5/1 G5/1 G5/1.5 A5/.5|G5/1 E5/1 C5/1.5 D5/.5|E5/1 E5/1 D5/1 C5/1|D5/3 C5/.5 D5/.5|E5/1 G5/1 G5/1.5 A5/.5|G5/1 E5/1 C5/1.5 D5/.5|E5/1 E5/1 D5/1 D5/1|C5/3 C5/.5 D5/.5'],
+    B: ['F F C G7 C C C/G7 C', 'F5/2 F5/2|A5/1 A5/2 A5/1|G5/1 G5/1 E5/1 C5/1|D5/3 C5/.5 D5/.5|E5/1 G5/1 G5/1.5 A5/.5|G5/1 E5/1 C5/1.5 D5/.5|E5/1 E5/1 D5/1 D5/1|C5/3 C5/.5 D5/.5'] }
 ];
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, pc = s => (PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0) + 12) % 12, midi = s => (+s.slice(-1) + 1) * 12 + PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0), hz = m => 440 * 2 ** ((m - 69) / 12);
 const QUAL = { '': [[0, 4, 7, 12], [0, 2, 4, 5, 7, 9, 11]], 6: [[0, 4, 7, 9], [0, 2, 4, 5, 7, 9, 11]], 7: [[0, 4, 7, 10], [0, 2, 4, 5, 7, 9, 10]], m7: [[0, 3, 7, 10], [0, 2, 3, 5, 7, 9, 10]], m6: [[0, 3, 7, 9], [0, 2, 3, 5, 7, 9, 11]], o: [[0, 3, 6, 9], [0, 2, 3, 5, 6, 8, 9, 11]] };
