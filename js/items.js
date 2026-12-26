@@ -18,6 +18,8 @@ export function makeItem(spec) {
     const b = buildParts(it.body, it.parts), sz = b.getSize(new THREE.Vector3()); it.w = sz.x; it.h = sz.y; it.d = sz.z; it.body.children.forEach(m => { m.position.x -= (b.min.x + b.max.x) / 2; m.position.z -= (b.min.z + b.max.z) / 2; });
     const ref = KIT[kind](new THREE.Group(), it.w, it.h, it.d, it.c, it.c2), sh = +it.seat || (kind === 'bed' ? .42 : it.h * .5); it.a = { ...ref, lid: null, ball: null, screen: null, player: null };
     if (it.a.seats) it.a.seats = ref.seats.map(s => [s[0], sh, s[2]]); if (it.a.bed) it.a.bed = [ref.bed[0], sh, ref.bed[2], ref.bed[3]]; if (it.a.top) it.a.top = it.h;
+  } else if (it.mesh) {
+    it.body.add(scanMesh(it.mesh, it.w, it.h, it.d)); it.a = { ...KIT[kind](new THREE.Group(), it.w, it.h, it.d, it.c, it.c2), lid: null, ball: null, screen: null }; if (it.a.top) it.a.top = it.h;
   } else if (it.glb) {
     it.body.add(it.glb); it.a = { ...KIT[kind](new THREE.Group(), it.w, it.h, it.d, it.c, it.c2), lid: null, ball: null, screen: null }; if (it.a.top) it.a.top = it.h;
   } else it.a = KIT[kind](it.body, it.w, it.h, it.d, it.c, it.c2, it.photoTex);
@@ -27,7 +29,7 @@ export function makeItem(spec) {
 }
 // One ink shell around everything that stands still, one each for what moves.
 function inkItem(it) {
-  if (it.puff || it.glb) return; const line = PEN.line(1), L = [], body = it.body; body.updateMatrixWorld(true); const inv = body.matrixWorld.clone().invert(), moves = m => { for (let o = m; o && o !== body; o = o.parent) if (o === it.a.lid || o === it.a.ball || o.userData.spin || o.userData.pulse || o.userData.beat) return true; return false; }, todo = [];
+  if (it.puff || it.glb || it.mesh) return; const line = PEN.line(1), L = [], body = it.body; body.updateMatrixWorld(true); const inv = body.matrixWorld.clone().invert(), moves = m => { for (let o = m; o && o !== body; o = o.parent) if (o === it.a.lid || o === it.a.ball || o.userData.spin || o.userData.pulse || o.userData.beat) return true; return false; }, todo = [];
   body.traverse(m => { if (!m.isMesh || m.userData.sway !== undefined || m.geometry.type === 'PlaneGeometry' || m.geometry.type === 'ShapeGeometry') return; todo.push(m); });
   for (const m of todo) { if (moves(m)) { PEN.lined(m); continue; } const b = m.geometry.userData.box; let g = b ? new RoundedBoxGeometry(b[0], b[1], b[2], 1, b[3] * .8) : m.geometry; g = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(g.attributes)) if (k !== 'position') g.deleteAttribute(k); g.applyMatrix4(inv.clone().multiply(m.matrixWorld)); L.push(g); }
   if (!L.length) return; const g = mergeVertices(mergeGeometries(L), .0008); g.computeVertexNormals(); const o = new THREE.Mesh(g, line); o.raycast = () => { }; body.add(o);
@@ -36,6 +38,8 @@ export function place(it, x, z, ry = it.g.rotation.y, y = it.y) { it.x = x; it.z
 export const toWorld = (it, x, y, z) => new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), it.g.rotation.y).add(it.g.position);
 
 // Inflate a cut-out photo: height comes from the distance to the outline.
+// a model carved out of camera frames: positions are 0..1 of its box, colors per corner
+export function scanMesh(m, w, h, d) { const g = new THREE.BufferGeometry(), n = m.p.length / 3, p = new Float32Array(n * 3), c = new Float32Array(n * 3), k = new THREE.Color(); for (let i = 0; i < n; i++) { p[i * 3] = (m.p[i * 3] / 65535 - .5) * w; p[i * 3 + 1] = m.p[i * 3 + 1] / 65535 * h; p[i * 3 + 2] = (m.p[i * 3 + 2] / 65535 - .5) * d; k.setRGB(m.c[i * 3] / 255, m.c[i * 3 + 1] / 255, m.c[i * 3 + 2] / 255, THREE.SRGBColorSpace); c.set([k.r, k.g, k.b], i * 3); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(m.i), 1)); g.computeVertexNormals(); PEN.line(1.1); const o = PEN.lined(new THREE.Mesh(g, PEN.paint('#fff', { vc: 1 }))); o.castShadow = o.receiveShadow = true; return o; }
 export function puffMesh(it) {
   const { mask, mw, mh, url } = it.puff, W = it.w, H = it.h, T = Math.min(it.d, Math.min(W, H) * .9) / 2, n = mw * mh, D = new Float32Array(n).fill(1e3), id = (i, j) => i + j * mw;
   const inside = (i, j) => i >= 0 && j >= 0 && i < mw && j < mh && mask[id(i, j)];

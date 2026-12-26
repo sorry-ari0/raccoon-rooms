@@ -374,6 +374,8 @@ export const POSES = {
   wire(t, r) { // tightrope: arms out, wobbling
     const p = POSES.walk(t, r), k = Math.min(1, r.speed / .5), w = S(t * 2.7 + r.seed) * .6 + S(t * 4.3) * .4; if (k < .4) { p.lfz = .06; p.rfz = -.06; p.lfy = p.rfy = .045; p.lfp = p.rfp = 0; p.hy = -.03 + S(t * 3) * .008; } p.lfx = .02; p.rfx = -.02; p.srx *= .35; p.hry *= .4; p.hrz = w * .1; p.srz = -w * .22; p.nrz = -w * .1; p.lax = .2; p.rax = -.2; p.laz = .02; p.raz = .02; p.lay = .015 + w * .09; p.ray = .015 - w * .09; p.ty = -w * .8; p.tp = .35; p.eye = 1; p.look = .3; p.mouth = Math.max(0, w) * .3; return p;
   },
+  dash(t, r, k) { const p = base(t); p.hrx = 1.05; p.fk = 1; p.hy = .02; p.nrx = -.95; p.lax = .13; p.rax = -.13; p.lay = p.ray = -.1; p.laz = p.raz = -.16; p.lfx = .06; p.rfx = -.06; p.lfy = p.rfy = .04; p.lfz = -.06; p.rfz = -.02; p.sq = 1.24; p.ear = .7; p.mouth = .3; p.tp = .5; p.look = 0; return p; },
+  hurt(t, r, k) { const p = base(t), w = S(k * 40) * .1; p.hrx = -.35; p.hy = .02; p.lax = .19 + w; p.rax = -.19 + w; p.lay = p.ray = .12; p.laz = p.raz = .05; p.lfx = .12; p.rfx = -.12; p.lfz = .13; p.rfz = .1; p.lfy = p.rfy = .09; p.lfp = p.rfp = -.7; p.mouth = 1; p.eye = 1; p.joy = 0; p.nrz = w * 1.5; p.ear = .6; p.tp = .8; p.sq = 1.1; p.look = 0; return p; },
   land(t, r) { const p = base(t); p.hy = -.11; p.sq = .7; p.lax = .15; p.lay = -.11; p.rax = -.15; p.ray = -.11; p.eye = .4; p.ear = .5; p.srx = .15; return p; },
 };
 
@@ -437,7 +439,7 @@ export class Raccoon {
   get pos() { return this.root.position; }
   // bodies are redrawn 24 times a second when moving fast, 12 otherwise, like film
   update(dt) {
-    this.acc += dt; this.root.rotation.set(0, this.yaw, 0); const quick = this.speed > .3 || this.blendT < .25 || ['air', 'land', 'crouch', 'cheer', 'dance', 'five', 'flip', 'skate', 'kick', 'climb', 'wire'].includes(this.pose);
+    this.acc += dt; this.root.rotation.set(0, this.yaw, 0); const quick = this.speed > .3 || this.blendT < .25 || ['air', 'land', 'crouch', 'cheer', 'dance', 'five', 'flip', 'skate', 'kick', 'climb', 'wire', 'dash', 'hurt'].includes(this.pose);
     if (this.acc < 1 / (quick ? this.k.fast : this.k.slow) - .002) return; const d = Math.min(this.acc, .12); this.acc = 0; this.draw(d);
   }
   draw(dt) {
@@ -448,6 +450,7 @@ export class Raccoon {
     // paws wrap around whatever it is carrying
     const cw = this.carry && ['idle', 'walk', 'sit', 'listen', 'inspect', 'land'].includes(name) ? 1 : 0; this.cw = (this.cw || 0) + (cw - (this.cw || 0)) * Math.min(1, dt * 9);
     if (this.carry) { const w = this.cw; for (const [c, v] of [['lax', -.03], ['lay', -.1], ['laz', .175], ['rax', .03], ['ray', -.1], ['raz', .175]]) P[c] = lerp(P[c], v + (c === 'lay' || c === 'ray' ? S(this.phase * TAU * 2) * .006 * this.speed : 0), w); this.carry.visible = w > .05; this.carry.scale.setScalar(Math.max(.001, w) * this.carryS); }
+    if (this.toss > .01) { const g = this.toss, f = Math.exp(-(this.tossT || 0) * 16), c = Math.cos(this.tossA || 0), s = S(this.tossA || 0); P.rax = lerp(P.rax, -.02, g); P.ray = lerp(P.ray, -.02 + s * .17, g); P.raz = lerp(P.raz, .1 + c * (.1 + f * .06), g); P.cry = lerp(P.cry, .12 + f * .1, g * .7); P.look *= 1 - g * .3; }
     this.out = { ...P };
     // impact spring: landing and stopping make the body jiggle
     const sub = Math.ceil(dt / .012), hd = dt / sub; for (let i = 0; i < sub; i++) { this.squashV += (-this.squashX * 420 - this.squashV * 13) * hd; this.squashX += this.squashV * hd; }
@@ -464,7 +467,7 @@ export class Raccoon {
     const sq = clamp(1 + (P.sq - 1) * Z.bounce + this.squashX * 1.04 * Z.bounce, .55, 1.5), w = 1 / Math.sqrt(sq); B.spine.scale.set(w * Z.body, sq, w * Z.body); B.head.scale.divide(v1.set(Z.body, 1, Z.body)); B.spine.quaternion.setFromEuler(e1.set(P.srx, P.sry + L.y * .1, P.srz));
     B.chest.quaternion.setFromEuler(e1.set(P.crx + L.p * .15, P.cry + L.y * .2, P.crz)); B.head.quaternion.setFromEuler(e1.set(P.nrx + L.p * .8, P.nry + L.y * .68, P.nrz - L.y * .1, 'YXZ')); e1.order = 'XYZ';
     // noodle arms and legs
-    this.root.updateMatrixWorld(true); m1.copy(this.root.matrixWorld).invert().multiply(B.chest.matrixWorld); const openHand = ['wave', 'five', 'cheer', 'dance', 'air', 'hug', 'talk', 'stretch', 'pet', 'sleep', 'land', 'skate', 'climb', 'wire'].includes(name) || (this.carry && this.cw > .5), hq = B.hips.quaternion;
+    this.root.updateMatrixWorld(true); m1.copy(this.root.matrixWorld).invert().multiply(B.chest.matrixWorld); const openHand = ['wave', 'five', 'cheer', 'dance', 'air', 'hug', 'talk', 'stretch', 'pet', 'sleep', 'land', 'skate', 'climb', 'wire', 'hurt'].includes(name) || (this.carry && this.cw > .5), hq = B.hips.quaternion;
     for (const s of ['L', 'R']) {
       const sg = s === 'L' ? 1 : -1, l = this.limb[s], o = s === 'L' ? 'la' : 'ra', f = s === 'L' ? 'lf' : 'rf';
       v3.copy(REST['arm' + s]).sub(REST.chest).add(v2.set(P[o + 'x'], P[o + 'y'], P[o + 'z']).multiplyScalar(Z.arms)).applyMatrix4(m1); l.hand.scale.set(Z.hands * sg, Z.hands, Z.hands); l.shoe.scale.setScalar(Z.shoes); l.arm.L = .227 * Z.arms; l.leg.L = .14 + Z.legs; v4.set(sg * .07, .025, .005).applyMatrix4(m1); v5.set(sg * .9, -.5, -.5).transformDirection(m1); l.arm.bend(v4, v3, v5);
