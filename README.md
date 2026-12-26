@@ -17,6 +17,9 @@ No build step. Serve the folder and open it:
 | `js/raccoon.js` | The raccoon: body, ink and paint, poses, tail physics |
 | `js/town.js` | The street, living houses, neighbors and their rooms |
 | `js/fun.js` | Skateboard, bottle caps, tunnels, trampolines, gumballs, pigeons |
+| `js/ai/` | The camera scanner: finds the thing in each photo (U²-Net-p, Apache-2.0, on TensorFlow.js), lines the photos up, carves the 3D shape |
+| `js/social.js` | Other players: who is here, messages, waves |
+| `js/fight.js`, `js/bosses.js`, `js/lairs.js` | Boss fights and where they hide |
 | `js/world.js` | Indoor rooms, furniture, light, pathfinding |
 | `js/sim.js` | What raccoons decide to do, alone and together |
 | `js/scan.js` | Photo cut-outs and `.glb` scan files |
