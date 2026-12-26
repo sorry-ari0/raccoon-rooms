@@ -368,6 +368,12 @@ export const POSES = {
     const p = base(t), w = smooth(0, .12, k) * smooth(.2, .13, k), s = smooth(.12, .2, k), e = smooth(.5, .28, k); p.rfz = -.16 * w + .3 * s * e; p.rfy = .045 + .05 * w + .17 * s * e; p.rfp = .5 * w - .9 * s * e; p.srx = .12 * w - .22 * s * e; p.hrx = -.1 * s * e; p.lax = .17; p.lay = .02; p.laz = -.05 + .12 * s; p.rax = -.17; p.ray = .03; p.raz = .08 - .16 * s; p.mouth = .4 * s; p.hy = -.02; p.nrx = .12; p.tp = .4; p.sq = 1 - .07 * w + .06 * s * e; return p;
   },
   flip(t, r, k) { const p = base(t), u = clamp(k / (r.flipT || .8), 0, 1), e = u * u * (3 - 2 * u); p.hrx = -TAU * e; p.fk = 1; p.hy = .06; p.lfx = .1; p.lfy = .1; p.lfz = .12; p.rfx = -.1; p.rfy = .1; p.rfz = .12; p.lax = .04; p.lay = -.12; p.laz = .15; p.rax = -.04; p.ray = -.12; p.raz = .15; p.srx = .4; p.joy = 1; p.mouth = .6; p.look = 0; return p; },
+  climb(t, r) { // hugging a trunk, paw over paw
+    const p = base(t), a = S(r.phase * TAU), c = Math.max(0, a), d = Math.max(0, -a); p.hz = -.015; p.hy = .01 + Math.abs(a) * .025; p.sq = 1 + Math.abs(a) * .1; p.srx = .05; p.nrx = -.32; p.hrz = a * .13; p.srz = -a * .12; p.lax = .07; p.rax = -.07; p.laz = p.raz = .17; p.lay = .02 + c * .15; p.ray = .02 + d * .15; p.lfx = .1; p.rfx = -.1; p.lfz = p.rfz = .12; p.lfy = .07 + d * .11; p.rfy = .07 + c * .11; p.lfp = p.rfp = -.7; p.tp = .3; p.ty = -a * .5; p.look = .2; p.joy = 0; p.mouth = .25; return p;
+  },
+  wire(t, r) { // tightrope: arms out, wobbling
+    const p = POSES.walk(t, r), k = Math.min(1, r.speed / .5), w = S(t * 2.7 + r.seed) * .6 + S(t * 4.3) * .4; if (k < .4) { p.lfz = .06; p.rfz = -.06; p.lfy = p.rfy = .045; p.lfp = p.rfp = 0; p.hy = -.03 + S(t * 3) * .008; } p.lfx = .02; p.rfx = -.02; p.srx *= .35; p.hry *= .4; p.hrz = w * .1; p.srz = -w * .22; p.nrz = -w * .1; p.lax = .2; p.rax = -.2; p.laz = .02; p.raz = .02; p.lay = .015 + w * .09; p.ray = .015 - w * .09; p.ty = -w * .8; p.tp = .35; p.eye = 1; p.look = .3; p.mouth = Math.max(0, w) * .3; return p;
+  },
   land(t, r) { const p = base(t); p.hy = -.11; p.sq = .7; p.lax = .15; p.lay = -.11; p.rax = -.15; p.ray = -.11; p.eye = .4; p.ear = .5; p.srx = .15; return p; },
 };
 
@@ -431,7 +437,7 @@ export class Raccoon {
   get pos() { return this.root.position; }
   // bodies are redrawn 24 times a second when moving fast, 12 otherwise, like film
   update(dt) {
-    this.acc += dt; this.root.rotation.set(0, this.yaw, 0); const quick = this.speed > .3 || this.blendT < .25 || ['air', 'land', 'crouch', 'cheer', 'dance', 'five', 'flip', 'skate', 'kick'].includes(this.pose);
+    this.acc += dt; this.root.rotation.set(0, this.yaw, 0); const quick = this.speed > .3 || this.blendT < .25 || ['air', 'land', 'crouch', 'cheer', 'dance', 'five', 'flip', 'skate', 'kick', 'climb', 'wire'].includes(this.pose);
     if (this.acc < 1 / (quick ? this.k.fast : this.k.slow) - .002) return; const d = Math.min(this.acc, .12); this.acc = 0; this.draw(d);
   }
   draw(dt) {
@@ -458,7 +464,7 @@ export class Raccoon {
     const sq = clamp(1 + (P.sq - 1) * Z.bounce + this.squashX * 1.04 * Z.bounce, .55, 1.5), w = 1 / Math.sqrt(sq); B.spine.scale.set(w * Z.body, sq, w * Z.body); B.head.scale.divide(v1.set(Z.body, 1, Z.body)); B.spine.quaternion.setFromEuler(e1.set(P.srx, P.sry + L.y * .1, P.srz));
     B.chest.quaternion.setFromEuler(e1.set(P.crx + L.p * .15, P.cry + L.y * .2, P.crz)); B.head.quaternion.setFromEuler(e1.set(P.nrx + L.p * .8, P.nry + L.y * .68, P.nrz - L.y * .1, 'YXZ')); e1.order = 'XYZ';
     // noodle arms and legs
-    this.root.updateMatrixWorld(true); m1.copy(this.root.matrixWorld).invert().multiply(B.chest.matrixWorld); const openHand = ['wave', 'five', 'cheer', 'dance', 'air', 'hug', 'talk', 'stretch', 'pet', 'sleep', 'land', 'skate'].includes(name) || (this.carry && this.cw > .5), hq = B.hips.quaternion;
+    this.root.updateMatrixWorld(true); m1.copy(this.root.matrixWorld).invert().multiply(B.chest.matrixWorld); const openHand = ['wave', 'five', 'cheer', 'dance', 'air', 'hug', 'talk', 'stretch', 'pet', 'sleep', 'land', 'skate', 'climb', 'wire'].includes(name) || (this.carry && this.cw > .5), hq = B.hips.quaternion;
     for (const s of ['L', 'R']) {
       const sg = s === 'L' ? 1 : -1, l = this.limb[s], o = s === 'L' ? 'la' : 'ra', f = s === 'L' ? 'lf' : 'rf';
       v3.copy(REST['arm' + s]).sub(REST.chest).add(v2.set(P[o + 'x'], P[o + 'y'], P[o + 'z']).multiplyScalar(Z.arms)).applyMatrix4(m1); l.hand.scale.set(Z.hands * sg, Z.hands, Z.hands); l.shoe.scale.setScalar(Z.shoes); l.arm.L = .227 * Z.arms; l.leg.L = .14 + Z.legs; v4.set(sg * .07, .025, .005).applyMatrix4(m1); v5.set(sg * .9, -.5, -.5).transformDirection(m1); l.arm.bend(v4, v3, v5);
