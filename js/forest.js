@@ -58,7 +58,8 @@ export class Forest {
   }
   inside(p) { return p.y < 3.6 * 2.3 && this.trees.some(T => Math.hypot(p.x - T.x, p.z - T.z) < (p.y > 1.7 * T.k ? 1.1 * T.k : .3 * T.k) && p.y < 4.2 * T.k); }
   // tap a tree to shake it, a mushroom to bounce on it
-  label(w) { return w.tree !== undefined ? 'Shaking a tree' : 'Bouncing'; }
+  label(w) { return w.tree !== undefined ? 'Shaking a tree' : 'Bouncing'; } verb(w) { return w.tree !== undefined ? 'Shake the tree' : 'Bounce'; }
+  near(x, z) { const i = this.trees.findIndex(T => Math.hypot(x - T.x, z - T.z) < .5 * T.k + .9); if (i >= 0) return { tree: i }; const s = this.shrooms.findIndex(M => Math.hypot(x - M.x, z - M.z) < .8); return s >= 0 ? { shroom: s } : null; }
   *poke(a, w, on) {
     const { sim } = this; if (w.tree !== undefined) { const T = this.trees[w.tree], d = Math.atan2(a.pos.x - T.x, a.pos.z - T.z); yield* sim.walk(a, { x: T.x + S(d) * (.5 * T.k + .35), z: T.z + C(d) * (.5 * T.k + .35) }, { run: true, stop: .25 }); yield* sim.face(a, T); a.jolt?.(2); T.v += 5; on.sfx?.('boing', .6); sim.burst(V(T.x, 2.6 * T.k, T.z), 'confetti', 16, ['#3f8a4e', '#5a9a42', '#8fc31f', '#f2b632']); if (!T.gave && R() < .5) { T.gave = 1; yield* sim.wait(a, .35); on.cap(); sim.say(a, 'bang', 1); } else yield* sim.wait(a, .3); }
     else if (w.shroom !== undefined) { const M = this.shrooms[w.shroom]; yield* sim.walk(a, { x: M.x, z: M.z + .35 }, { run: true, stop: .2 }); for (let i = 0; i < 3; i++) { M.v = -7; on.sfx?.('boing', 1.2 + i * .2); yield* sim.hop(a, V(M.x + (i === 2 ? .5 : 0), 0, M.z + (i === 2 ? .6 : .02)), 0, .55 + i * .25); } }

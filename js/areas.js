@@ -44,7 +44,8 @@ class Cove {
     this.caps = new Caps(G, spots(r, 14, W, D, this.block), got, 'c');
   }
   inside() { return false; }
-  label(w) { return w.fish ? 'Fishing' : w.castle ? 'Building a sandcastle' : 'Chasing a crab'; }
+  label(w) { return w.fish ? 'Fishing' : w.castle ? 'Building a sandcastle' : 'Chasing a crab'; } verb(w) { return w.fish ? 'Go fishing' : 'Build the castle'; }
+  near(x, z) { return Math.hypot(x - PIER.x, z - (PIER.end + 1)) < 1.3 ? { fish: 1 } : Math.hypot(x - 2.2, z - 4.2) < 1.4 ? { castle: 1 } : null; }
   *poke(a, w, on) {
     const { sim } = this;
     if (w.fish) { yield* sim.walk(a, { x: PIER.x, z: PIER.end + 1.1 }, { run: true, stop: .2 }); yield* sim.face(a, { x: PIER.x, z: PIER.end - 3 }); a.play('kick', .1); yield* sim.wait(a, .35); const B = this.bob; B.visible = true; this.bobT = 0; this.bobDip = 0; on.sfx?.('pop', .7); a.play('idle', .2); yield* sim.wait(a, 1.2 + R() * 2.2); this.bobDip = 1; on.sfx?.('boing', 1.5); sim.say(a, 'bang', .6); yield* sim.wait(a, .45); B.visible = false; a.play('cheer', .1); const left = LOOT.map((s, i) => [s, i]).filter(([, i]) => !this.got.has('fish' + i)); if (left.length && R() < .4) { const [s, i] = left[0]; this.got.add('fish' + i); on.find?.({ ...s }, 'You fished up a ' + s.name.toLowerCase() + '. It is in your bag'); sim.burst(a.pos.clone().setY(1.2), 'confetti', 24); } else { const n = 1 + (R() * 3 | 0); for (let i = 0; i < n; i++) on.cap(); on.toast?.(n > 1 ? 'You fished up ' + n + ' caps' : 'You fished up a cap'); } yield* sim.wait(a, .9); }
@@ -85,7 +86,8 @@ class Fair {
     this.caps = new Caps(G, spots(r, 12, W, D, this.block), got, 'f');
   }
   inside() { return false; }
-  label(w) { return w.ride ? 'Riding the carousel' : w.bell ? 'Ringing the bell' : 'Popping a balloon'; }
+  label(w) { return w.ride ? 'Riding the carousel' : w.bell ? 'Ringing the bell' : 'Popping a balloon'; } verb(w) { return w.ride ? 'Ride the carousel' : w.bell ? 'Ring the bell' : 'Pop a balloon'; }
+  near(x, z) { if (Math.hypot(x - RIDE.x, z - RIDE.z) < RIDE.r + 1) return { ride: 1 }; if (Math.hypot(x - BELL.x, z - BELL.z) < 1.5) return { bell: 1 }; if (Math.hypot(x - STALL.x, z - STALL.z) < 1.8) { const i = this.bal.findIndex(b => b.off <= 0); return i >= 0 ? { pop: i } : null; } return null; }
   *poke(a, w, on) {
     const { sim } = this;
     if (w.ride) { const d = Math.atan2(a.pos.z - RIDE.z, a.pos.x - RIDE.x); yield* sim.walk(a, { x: RIDE.x + C(d) * (RIDE.r + .45), z: RIDE.z + S(d) * (RIDE.r + .45) }, { run: true, stop: .25 }); const k = this.nags.reduce((b, n, i) => { const p = n.getWorldPosition(V()); const q = Math.hypot(p.x - a.pos.x, p.z - a.pos.z); return q < b[1] ? [i, q] : b; }, [0, 9])[0], n = this.nags[k], p = n.getWorldPosition(V()); yield* sim.hop(a, V(p.x, .95, p.z), 0, .5); a.play('sit', .15); this.spin = 2.6; on.sfx?.('ding', 1.2); let t = 0; while (t < 6) { t += yield; n.getWorldPosition(p); a.pos.set(p.x, .95 + S(t * 4) * .12, p.z); a.yaw = this.ride.rotation.y + n.rotation.y + PI / 2; if (t > 4.6) this.spin = .5; } const o = Math.atan2(p.z - RIDE.z, p.x - RIDE.x); a.play('idle', .1); yield* sim.hop(a, V(RIDE.x + C(o) * (RIDE.r + .5), 0, RIDE.z + S(o) * (RIDE.r + .5)), 0, .5); a.play('cheer', .1); yield* sim.wait(a, .7); }
