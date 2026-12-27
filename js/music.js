@@ -32,7 +32,13 @@ export const TUNES = [
     B: ['F F C G7 C C C/G7 C', 'F5/2 F5/2|A5/1 A5/2 A5/1|G5/1 G5/1 E5/1 C5/1|D5/3 C5/.5 D5/.5|E5/1 G5/1 G5/1.5 A5/.5|G5/1 E5/1 C5/1.5 D5/.5|E5/1 E5/1 D5/1 D5/1|C5/3 C5/.5 D5/.5'] },
   { name: 'Yankee Doodle', who: 'Traditional, 1700s', feel: 'Marching band', bpm: 200, style: 'dixie', sw: .55, lead: 'trumpet', solo: 'piano', art: ['#2d5fb0', '#fff6e2', '#d8431c'], form: 'AAB',
     A: ['C G7 C G7/C', 'C5/.5 C5/.5 D5/.5 E5/.5 C5/.5 E5/.5 D5/.5 G4/.5|C5/.5 C5/.5 D5/.5 E5/.5 C5/1 B4/1|C5/.5 C5/.5 D5/.5 E5/.5 F5/.5 E5/.5 D5/.5 C5/.5|B4/.5 G4/.5 A4/.5 B4/.5 C5/1 C5/1'],
-    B: ['F C F G7/C', 'A4/1 A4/.5 G4/.5 A4/.5 B4/.5 C5/1|G4/1 G4/.5 F4/.5 E4/1 G4/1|A4/1 A4/.5 G4/.5 A4/.5 B4/.5 C5/.5 A4/.5|G4/.5 C5/.5 B4/.5 D5/.5 C5/1 C5/1'] }
+    B: ['F C F G7/C', 'A4/1 A4/.5 G4/.5 A4/.5 B4/.5 C5/1|G4/1 G4/.5 F4/.5 E4/1 G4/1|A4/1 A4/.5 G4/.5 A4/.5 B4/.5 C5/.5 A4/.5|G4/.5 C5/.5 B4/.5 D5/.5 C5/1 C5/1'] },
+  { name: 'Flight of the Bumblebee', short: 'Bumblebee', who: 'Nikolai Rimsky-Korsakov, 1900', feel: 'Very fast', bpm: 232, style: 'sneak', sw: .5, lead: 'xylo', solo: 'clarinet', art: ['#f2b632', '#2b2430', '#fff6e2'], form: 'AAB',
+    A: ['Am6 Am6 Am6 E7', 'E5/.5 D#5/.5 D5/.5 C#5/.5 D5/.5 C#5/.5 C5/.5 B4/.5|C5/.5 B4/.5 A#4/.5 A4/.5 G#4/.5 A4/.5 A#4/.5 B4/.5|E5/.5 D#5/.5 D5/.5 C#5/.5 D5/.5 C#5/.5 C5/.5 B4/.5|C5/.5 B4/.5 A#4/.5 A4/.5 G#4/.5 A4/.5 B4/.5 G#4/.5'],
+    B: ['Am6 Dm6 Am6 E7/Am6', 'A4/.5 A#4/.5 B4/.5 C5/.5 C#5/.5 D5/.5 D#5/.5 E5/.5|F5/.5 E5/.5 D#5/.5 E5/.5 F5/.5 E5/.5 D#5/.5 E5/.5|A5/.5 G#5/.5 G5/.5 F#5/.5 F5/.5 E5/.5 D#5/.5 D5/.5|C5/.5 B4/.5 A4/.5 G#4/.5 A4/2'] },
+  { name: 'Funeral March of a Marionette', short: 'Marionette', who: 'Charles Gounod, 1872', feel: 'Spooky tiptoe', bpm: 132, style: 'sneak', sw: .6, lead: 'muted', solo: 'clarinet', art: ['#4b2d7f', '#8fc31f', '#1c1316'], form: 'AAB',
+    A: ['Dm6 Dm6 Dm6 A7', 'D4/1 A4/1.5 A4/.5 G#4/.5 A4/.5|A#4/1 A4/1 G4/1 F4/1|F4/1.5 F4/.5 E4/.5 F4/.5 G4/1|F4/1 E4/1 D4/2'],
+    B: ['F C7 Dm6 A7/Dm6', 'A4/1 C5/1 F5/1.5 E5/.5|D5/1 C5/1 A#4/1 A4/1|D5/1 A4/1 F4/1 A4/1|G4/1 E4/1 D4/2'] }
 ];
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, pc = s => (PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0) + 12) % 12, midi = s => (+s.slice(-1) + 1) * 12 + PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0), hz = m => 440 * 2 ** ((m - 69) / 12);
 const QUAL = { '': [[0, 4, 7, 12], [0, 2, 4, 5, 7, 9, 11]], 6: [[0, 4, 7, 9], [0, 2, 4, 5, 7, 9, 11]], 7: [[0, 4, 7, 10], [0, 2, 4, 5, 7, 9, 10]], m7: [[0, 3, 7, 10], [0, 2, 3, 5, 7, 9, 10]], m6: [[0, 3, 7, 9], [0, 2, 3, 5, 7, 9, 11]], o: [[0, 3, 6, 9], [0, 2, 3, 5, 6, 8, 9, 11]] };
