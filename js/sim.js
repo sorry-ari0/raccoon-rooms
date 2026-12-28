@@ -77,7 +77,7 @@ export class Sim {
     for (let i = 0; i < path.length; i++) {
       const q = path[i], last = i === path.length - 1; let stuck = 0; for (;;) { const d = dist(a.pos, q); if (d < (last ? (o.stop || .05) : Math.min(.42, .13 + a.speed * .07))) break; const dt = yield; let left = d; for (let k = i; k < path.length - 1; k++) left += dist(path[k], path[k + 1]); this.step(a, dt, Math.atan2(q.x - a.pos.x, q.z - a.pos.z), Math.min(this.pace(a, o.run) , .4 + left * (run > 1.6 ? 6 : 3))); stuck += dt; if (stuck > 5) break; }
     }
-    a.speed = 0; if (a === this.me && this.onArrive) this.onArrive(a); if (o.run) { a.jolt(-1.6); if (a.pos.y < .05 && !a.skate) this.puff(a.pos, 4, .08); } a.play('idle', .25); return true;
+    a.speed = 0; if (a === this.me && this.onArrive) this.onArrive(a); if (o.run) { a.jolt(-1.6); if (a.pos.y < .05 + (a.gd || 0) && !a.skate) this.puff(a.pos, 4, .08); } a.play('idle', .25); return true;
   }
   *face(a, p) { const w = Math.atan2(p.x - a.pos.x, p.z - a.pos.z); let t = 0; if (Math.abs(wrap(w - a.yaw)) > .5) a.play('walk', .15); while (Math.abs(wrap(w - a.yaw)) > .05 && t < 1.2) { const dt = yield; t += dt; const d = wrap(w - a.yaw); a.yaw += clamp(d * 8, -5.5, 5.5) * dt; a.speed = .22; a.phase += dt * 1.6; } a.speed = 0; a.play('idle', .2); }
   *hop(a, to, yaw, high = .22) { // crouch, fly, land
@@ -85,7 +85,7 @@ export class Sim {
     while (t < T) { t += yield; const u = Math.min(1, t / T); a.pos.lerpVectors(p0, to, u); a.pos.y = p0.y + (to.y - p0.y) * u + 4 * u * (1 - u) * (high + Math.max(0, to.y - p0.y) * .3); a.yaw = y0 + dy * (u * u * (3 - 2 * u)); if (u > .6) a.floor = to.y; }
     a.pos.copy(to); a.floor = to.y; a.play('land', .07); a.jolt(3.4); if (to.y < .02) this.puff(a.pos, 5); yield* this.wait(a, .13);
   }
-  *down(a) { const p = a.perch || a.perchWas; if (!p) { a.wire = 0; a.up = null; if (a.pos.y > .02) { const [x, z] = this.nav.at(...this.nav.near(a.pos.x, a.pos.z)); yield* this.hop(a, V(x, 0, z), undefined, .06); a.play('idle', .2); } return; } if (p.item.users[p.key] === a) delete p.item.users[p.key]; a.perch = a.perchWas = null; if (a.pose === 'sleep') { a.play('sit', .5); yield* this.wait(a, .5); } const [i, j] = this.nav.near(a.pos.x + Math.sin(a.yaw) * .4, a.pos.z + Math.cos(a.yaw) * .4), [x, z] = this.nav.at(i, j); yield* this.hop(a, V(x, 0, z), Math.atan2(x - a.pos.x, z - a.pos.z), .1); a.play('idle', .2); }
+  *down(a) { const p = a.perch || a.perchWas; if (!p) { a.wire = 0; a.up = null; if (a.pos.y > .02 + (a.gd || 0)) { const [x, z] = this.nav.at(...this.nav.near(a.pos.x, a.pos.z)); yield* this.hop(a, V(x, this.deck?.(x, z) || 0, z), undefined, .06); a.play('idle', .2); } return; } if (p.item.users[p.key] === a) delete p.item.users[p.key]; a.perch = a.perchWas = null; if (a.pose === 'sleep') { a.play('sit', .5); yield* this.wait(a, .5); } const [i, j] = this.nav.near(a.pos.x + Math.sin(a.yaw) * .4, a.pos.z + Math.cos(a.yaw) * .4), [x, z] = this.nav.at(i, j); yield* this.hop(a, V(x, 0, z), Math.atan2(x - a.pos.x, z - a.pos.z), .1); a.play('idle', .2); }
 
   /* ---------------- things to do ---------------- */
   front(it, x = 0, off = .34) { const p = toWorld(it, x, 0, it.d / 2 + off), [i, j] = this.nav.near(p.x, p.z), q = this.nav.at(i, j); return { x: q[0], z: q[1] }; }

@@ -129,7 +129,11 @@ export function buildBody(cell = .015) {
 }
 
 /* ------------------------------ ink and paint ------------------------------ */
-export const INK = { tint: { value: new THREE.Color('#ffffff') }, px: { value: .001 }, beat: { value: 0 } }; // shared by every raccoon
+export const INK = { tint: { value: new THREE.Color('#ffffff') }, px: { value: .001 }, beat: { value: 0 }, peek: { value: new THREE.Vector4(0, 0, 0, 0) } }; // shared by every raccoon
+// scenery between you and the camera turns to dots, and so does anything right up against the lens
+const PEEK = `uniform vec4 uPeek;
+void peek(){float vz=1./gl_FragCoord.w;if(vz<uPeek.z){float k=smoothstep(.4,.58,vz/uPeek.z);if(uPeek.w>1.)k=min(k,smoothstep(.66,1.,length(gl_FragCoord.xy-uPeek.xy)/uPeek.w));if(k<.999){vec2 g=mod(gl_FragCoord.xy+vec2(0.,step(8.,mod(gl_FragCoord.x,16.))*4.),8.)-4.;if(length(g)/5.7>=k)discard;}}}
+`;
 const LINE = '#1c1316';
 const CEL = `float nl=dot(normalize(normal),normalize(vec3(-.42,.66,.62))); float sh=smoothstep(-.012,.012,nl+.04);
   vec3 pc=diffuseColor.rgb; outgoingLight=mix(pc*vec3(.70,.57,.66),pc,sh)*uTint;`;
@@ -159,7 +163,7 @@ function paint(color, o = {}) {
   const mono = LOOK.mono; // flat colour with one hard shadow edge
   const m = new THREE.MeshLambertMaterial({ color, side: o.side || THREE.FrontSide, toneMapped: false, vertexColors: !!o.vc });
   m.onBeforeCompile = s => {
-    s.uniforms.uTint = INK.tint; let f = 'uniform vec3 uTint;\n' + s.fragmentShader;
+    s.uniforms.uTint = INK.tint; s.uniforms.uPeek = INK.peek; let f = 'uniform vec3 uTint;\n' + PEEK + s.fragmentShader.replace('void main() {', 'void main() {\npeek();');
     if (o.coat) { Object.assign(s.uniforms, o.coat); f = COAT + f.replace('#include <color_fragment>', 'diffuseColor.rgb=coat(vRest);'); s.vertexShader = 'attribute float aTail;varying vec3 vRest;varying float vTail;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest=position;vTail=aTail;'); }
     s.fragmentShader = f.replace('#include <opaque_fragment>', (o.flat ? 'outgoingLight=diffuseColor.rgb*uTint;' : CEL) + (mono ? 'float gy=pow(dot(outgoingLight,vec3(.3,.59,.11)),.92);outgoingLight=vec3(gy)*vec3(1.,.965,.89);' : '') + '\n#include <opaque_fragment>');
   };
@@ -169,11 +173,11 @@ const lines = {}; const outline = () => lines[LOOK.line] ||= (() => {
   const weight = LOOK.line; // the same shape pushed outward and seen from behind
   const m = new THREE.MeshLambertMaterial({ color: LINE, side: THREE.BackSide, toneMapped: false });
   m.onBeforeCompile = s => {
-    s.uniforms.uPx = INK.px; s.uniforms.uBeat = INK.beat; s.uniforms.uTint = INK.tint;
+    s.uniforms.uPx = INK.px; s.uniforms.uBeat = INK.beat; s.uniforms.uTint = INK.tint; s.uniforms.uPeek = INK.peek;
     s.vertexShader = 'uniform float uPx;uniform float uBeat;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       float ib=.86+.28*(.5+.5*sin(position.x*31.+position.y*23.+position.z*27.+uBeat*2.4)); float iw=clamp(-mvPosition.z*uPx*1.7,.0056,.03)*${weight.toFixed(2)}*ib;
       mvPosition.xyz-=normalize(transformedNormal)*iw; gl_Position=projectionMatrix*mvPosition;`);
-    s.fragmentShader = 'uniform vec3 uTint;\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=diffuseColor.rgb*uTint;\n#include <opaque_fragment>');
+    s.fragmentShader = 'uniform vec3 uTint;\n' + PEEK + s.fragmentShader.replace('void main() {', `void main() {\npeek(); if(uPeek.z>0.){float vz=1./gl_FragCoord.w; if(abs(dot(normalize(vNormal),normalize(vViewPosition)))>.16&&(vz<uPeek.z*.86||(uPeek.w>1.&&vz<uPeek.z+1.2&&length(gl_FragCoord.xy-uPeek.xy)<uPeek.w)))discard;}`).replace('#include <opaque_fragment>', 'outgoingLight=diffuseColor.rgb*uTint;\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'inkline' + weight; return m;
 })();
 const std = (color, r, o = {}) => paint(color, { side: o.side }), flat = c => paint(c, { flat: 1 }), inkM = flat(LINE);

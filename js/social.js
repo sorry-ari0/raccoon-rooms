@@ -68,7 +68,7 @@ export class Social {
   }
   *mirror(a) {
     const { sim } = this; for (; ;) {
-      const t = a.target, d = Math.hypot(t.x - a.pos.x, t.z - a.pos.z), dt = yield; if (t.y > .25 || a.pos.y > .25) { a.up = 1; const k = 1 - Math.exp(-dt * 7); if (d > .05) a.yaw = Math.atan2(t.x - a.pos.x, t.z - a.pos.z); a.pos.x += (t.x - a.pos.x) * k; a.pos.z += (t.z - a.pos.z) * k; a.pos.y += (t.y - a.pos.y) * k; const w = t.y > .25 && a.act === 'wire' ? 'wire' : 'idle'; if (a.pose !== w) a.play(w); if (t.y <= .25 && a.pos.y < .27) { a.pos.y = 0; a.up = null; } continue; }
+      const t = a.target, d = Math.hypot(t.x - a.pos.x, t.z - a.pos.z), dt = yield; if (t.y > .25 || a.pos.y - (a.gd || 0) > .25) { a.up = 1; const k = 1 - Math.exp(-dt * 7); if (d > .05) a.yaw = Math.atan2(t.x - a.pos.x, t.z - a.pos.z); a.pos.x += (t.x - a.pos.x) * k; a.pos.z += (t.z - a.pos.z) * k; a.pos.y += (t.y - a.pos.y) * k; const w = t.y > .25 && a.act === 'wire' ? 'wire' : 'idle'; if (a.pose !== w) a.play(w); if (t.y <= .25 && a.pos.y < .27) { a.pos.y = 0; a.up = null; } continue; }
       if (d > 7) { a.pos.x = t.x; a.pos.z = t.z; continue; } if (d > .3) { a.idling = 0; yield* sim.walk(a, { x: t.x, z: t.z }, { run: d > 1.1 }); a.idling = 1; const e = Math.hypot(a.target.x - a.pos.x, a.target.z - a.pos.z); if (e > .3 && e >= d - .02) { a.pos.x += (a.target.x - a.pos.x) * .2; a.pos.z += (a.target.z - a.pos.z) * .2; } } else if (a.pose !== a.act) a.play(a.act);
     }
   }
