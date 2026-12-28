@@ -62,7 +62,10 @@ export const TUNES = [
     B: ['C G7 C G7/C', 'C5/1 C5/1 D5/1 E5/1|D5/1 C5/1 G4/2|C5/1 C5/1 D5/1 E5/1|D5/1.5 C5/.5 C5/2'] },
   { name: 'Ride of the Valkyries', short: 'Valkyries', who: 'Richard Wagner, 1856', feel: 'Enormous', bpm: 176, style: 'dixie', sw: .62, lead: 'trumpet', solo: 'trumpet', art: ['#56a898', '#f7c548', '#d8432c'], form: 'AAB',
     A: ['Bm6 Bm6 D F#7/Bm6', 'F#4/.5 B4/1 F#4/.5 B4/.5 D5/1.5|B4/.5 D5/1 B4/.5 D5/.5 F#5/1.5|D5/.5 F#5/1 D5/.5 F#5/.5 A5/1.5|A4/.5 D5/1 A4/.5 D5/.5 F#5/1.5'],
-    B: ['D D G6 F#7/Bm6', 'A4/.5 D5/1 A4/.5 D5/.5 F#5/1.5|D5/.5 F#5/1 D5/.5 F#5/.5 A5/1.5|F#5/.5 A5/1 F#5/.5 A5/.5 B5/1.5|A#4/.5 C#5/1 F#4/.5 B4/2'] }
+    B: ['D D G6 F#7/Bm6', 'A4/.5 D5/1 A4/.5 D5/.5 F#5/1.5|D5/.5 F#5/1 D5/.5 F#5/.5 A5/1.5|F#5/.5 A5/1 F#5/.5 A5/.5 B5/1.5|A#4/.5 C#5/1 F#4/.5 B4/2'] },
+  { name: 'Entry of the Gladiators', short: 'Gladiators', who: 'Julius Fučík, 1897', feel: 'Send in the clowns', bpm: 224, style: 'dixie', sw: .52, lead: 'trumpet', solo: 'clarinet', art: ['#e0432f', '#f7bf3c', '#fff6e2'], form: 'AAB',
+    A: ['C C G7 G7 G7 G7 C C', 'G5/1 F#5/.5 G5/.5 G#5/.5 G5/.5 F#5/.5 F5/.5|E5/1 Eb5/.5 E5/.5 G5/1 E5/1|F5/1 E5/.5 F5/.5 F#5/.5 F5/.5 E5/.5 Eb5/.5|D5/1 C#5/.5 D5/.5 F5/1 D5/1|A5/1 G#5/.5 A5/.5 B5/.5 A5/.5 G#5/.5 G5/.5|F5/1 E5/.5 F5/.5 A5/1 F5/1|G5/.5 G#5/.5 A5/.5 Bb5/.5 B5/1 D6/1|C6/1 G5/1 C6/1 r/1'],
+    B: ['F F C7 C7 C7 C7 F F', 'C5/2 A5/2|G5/1 F5/1 D5/1 F5/1|C5/2 Bb5/2|A5/1 G5/1 E5/1 G5/1|C5/2 Bb5/2|A5/1 G5/1 E5/1 C5/1|A4/1 C5/1 F5/1 A5/1|F5/3 r/1'] }
 ];
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, pc = s => (PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0) + 12) % 12, midi = s => (+s.slice(-1) + 1) * 12 + PC[s[0]] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0), hz = m => 440 * 2 ** ((m - 69) / 12);
 const QUAL = { '': [[0, 4, 7, 12], [0, 2, 4, 5, 7, 9, 11]], 6: [[0, 4, 7, 9], [0, 2, 4, 5, 7, 9, 11]], 7: [[0, 4, 7, 10], [0, 2, 4, 5, 7, 9, 10]], m7: [[0, 3, 7, 10], [0, 2, 3, 5, 7, 9, 10]], m6: [[0, 3, 7, 9], [0, 2, 3, 5, 7, 9, 11]], o: [[0, 3, 6, 9], [0, 2, 3, 5, 6, 8, 9, 11]] };
