@@ -20,6 +20,9 @@ No build step. Serve the folder and open it:
 | `js/ai/` | The camera scanner: finds the thing in each photo (U²-Net-p, Apache-2.0, on TensorFlow.js), lines the photos up, carves the 3D shape |
 | `js/social.js` | Other players: who is here, messages, waves |
 | `js/fight.js`, `js/bosses.js`, `js/lairs.js` | Boss fights and where they hide |
+| `js/sky.js`, `js/atlas.js` | The shared sky, skyline, time of day and weather; the painted map |
+| `js/folk.js`, `js/block.js` | People with errands; the dressing on the block and the fair |
+| `js/angle.js` | The fishing game |
 | `js/world.js` | Indoor rooms, furniture, light, pathfinding |
 | `js/sim.js` | What raccoons decide to do, alone and together |
 | `js/scan.js` | Photo cut-outs and `.glb` scan files |

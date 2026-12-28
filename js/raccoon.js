@@ -177,7 +177,7 @@ const lines = {}; const outline = () => lines[LOOK.line] ||= (() => {
     s.vertexShader = 'uniform float uPx;uniform float uBeat;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       float ib=.86+.28*(.5+.5*sin(position.x*31.+position.y*23.+position.z*27.+uBeat*2.4)); float iw=clamp(-mvPosition.z*uPx*1.7,.0056,.03)*${weight.toFixed(2)}*ib;
       mvPosition.xyz-=normalize(transformedNormal)*iw; gl_Position=projectionMatrix*mvPosition;`);
-    s.fragmentShader = 'uniform vec3 uTint;\n' + PEEK + s.fragmentShader.replace('void main() {', `void main() {\npeek(); if(uPeek.z>0.){float vz=1./gl_FragCoord.w; if(abs(dot(normalize(vNormal),normalize(vViewPosition)))>.16&&(vz<uPeek.z*.86||(uPeek.w>1.&&vz<uPeek.z+1.2&&length(gl_FragCoord.xy-uPeek.xy)<uPeek.w)))discard;}`).replace('#include <opaque_fragment>', 'outgoingLight=diffuseColor.rgb*uTint;\n#include <opaque_fragment>');
+    s.fragmentShader = 'uniform vec3 uTint;\n' + PEEK + s.fragmentShader.replace('void main() {', `void main() {\npeek(); if(uPeek.z>0.){float vz=1./gl_FragCoord.w; if(abs(dot(normalize(vNormal),normalize(vViewPosition)))>.16&&(vz<uPeek.z*.64||(uPeek.w>1.&&vz<uPeek.z+.5&&length(gl_FragCoord.xy-uPeek.xy)<uPeek.w)))discard;}`).replace('#include <opaque_fragment>', 'outgoingLight=diffuseColor.rgb*uTint;\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'inkline' + weight; return m;
 })();
 const std = (color, r, o = {}) => paint(color, { side: o.side }), flat = c => paint(c, { flat: 1 }), inkM = flat(LINE);
