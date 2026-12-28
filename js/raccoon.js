@@ -321,6 +321,8 @@ export const POSES = {
     p.lfx = .1; p.lfz = .15 + a * .012; p.lfy = .062 + a * .022; p.lfp = -.75 - a * .25; p.rfx = -.1; p.rfz = .15 - a * .012; p.rfy = .062 - a * .022; p.rfp = -.75 + a * .25;
     p.lax = .035; p.lay = -.145; p.laz = .11; p.rax = -.035; p.ray = -.145; p.raz = .11; p.tp = .75; p.ty = .45 + S(t * 1.1) * .2; return p;
   },
+  // both arms up in the front seat
+  whee(t, r) { const p = POSES.sit(t, r), q = S(t * 19) * .012, u = r.tilt || 0; p.hrx = u; p.lax = .11 + q; p.lay = .17 + q; p.laz = .05; p.rax = -.11 + q; p.ray = .17 - q; p.raz = .05; p.mouth = .9; p.joy = 1; p.crz = S(t * 7) * .06; p.nrx = -.12; p.ear = -.35; p.tp = 1; return p; },
   sleep(t, r) { // belly up, paws folded
     const p = base(t), b = S(t * 1.25); p.hrx = -1.5; p.hy = -r.k.legs - .095; p.hz = .28; p.srx = .1 + b * .015; p.crx = .1 + b * .03; p.nrx = .1 - b * .025; p.nrz = .22; p.nry = .12; p.sq = 1 + b * .022;
     p.fk = 1; p.lfx = .125; p.lfy = .075; p.lfz = .08 + S(t * 7) * .004 * smooth(.8, 1, S(t * .31)); p.lfp = -.3; p.rfx = -.13; p.rfy = .07; p.rfz = .07; p.rfp = -.25;

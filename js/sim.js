@@ -39,7 +39,7 @@ export class Sim {
   }
   removeRaccoon(a) { this.letGo(a); a.dispose(); a.em?.removeFromParent(); this.racs = this.racs.filter(x => x !== a); }
   letGo(a) { if (a.perch) { delete a.perch.item.users[a.perch.key]; } a.perchWas = a.perch; }
-  run(a, gen, label, user) { a.kicking = 0; if (a === this.me) { a.root.scale.setScalar(1); if (a.pos.y < 0) a.pos.y = 0; } a.script = gen; a.scriptStarted = false; a.doing = label || a.doing; a.token = (a.token || 0) + 1; if (user) a.manual = this.t; }
+  run(a, gen, label, user) { a.kicking = 0; if (a === this.me) { a.root.scale.setScalar(1); if (a.pos.y < 0) a.pos.y = 0; } a.script = gen; a.scriptStarted = false; a.doing = label || a.doing; a.token = (a.token || 0) + 1; a.asked = !!user; if (user) a.manual = this.t; }
   say(a, icon, time = 2) { a.em?.removeFromParent(); const s = a.em = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTex(icon, 1), depthTest: false, transparent: true })); s.renderOrder = 50; s.userData = { t: 0, end: time }; s.raycast = () => { }; this.scene.add(s); }
 
   update(dt) {
