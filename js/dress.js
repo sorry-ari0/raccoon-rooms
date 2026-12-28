@@ -47,6 +47,7 @@ export class Crowd {
       G.add(g); return { g, b, feet, bal, c: routes[i % routes.length], u: r(), v: (r() < .5 ? -1 : 1) * (.55 + r() * .3), off: (r() - .5) * .8, ph: r() * 6, look: 0, len: routes[i % routes.length].getLength() };
     });
   }
+  hide(h) { for (const a of this.l) a.g.visible = !h; }
   tick(dt, t, me) { for (const a of this.l) { const p = a.c.getPointAt(a.u), q = a.c.getTangentAt(a.u), x = p.x - q.z * a.off, z = p.z + q.x * a.off, dx = me.pos.x - x, dz = me.pos.z - z, d = Math.hypot(dx, dz), near = d < .95 && me.pos.y < .4; a.look = near ? Math.min(1, a.look + dt * 6) : Math.max(0, a.look - dt * 3); const v = a.v * (1 - a.look); a.u += v * dt / a.len; if (a.u > 1 || a.u < 0) { if (a.c.closed) a.u -= Math.floor(a.u); else { a.v *= -1; a.u = clamp(a.u, 0, 1); } } const w = near ? Math.atan2(dx, dz) : Math.atan2(q.x * Math.sign(a.v), q.z * Math.sign(a.v)), e = Math.atan2(S(w - a.g.rotation.y), C(w - a.g.rotation.y)); a.g.rotation.y += e * Math.min(1, dt * 7); a.ph += dt * (6 * (1 - a.look) + a.look * 9); const h = Math.abs(S(a.ph)); a.g.position.set(x, 0, z); a.b.position.y = h * (a.look > .5 ? .13 : .06); a.b.scale.set(1.05 - h * .07, .95 + h * .09, 1.05 - h * .07); a.b.rotation.z = S(a.ph) * .07; a.feet.forEach((f, i) => { const s = i ? 1 : -1; f.position.set(s * .08, .05 + Math.max(0, S(a.ph) * s) * .08, C(a.ph) * s * .12 * (1 - a.look)); }); if (a.bal) a.bal.rotation.set(-.12 * (1 - a.look), 0, S(t * 1.4 + a.ph * .1) * .13); } }
 }
 
